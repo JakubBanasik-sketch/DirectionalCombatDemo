@@ -1,0 +1,65 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DirectionalCombat.Input
+{
+    public class InputReader : MonoBehaviour, PlayerInputActions.ICombatActions
+    {
+        public event Action OnAttackPerformed;
+        public event Action OnBlockPerformed;
+        public event Action OnDodgePerformed;
+
+        public Vector2 CurrentDirection { get; private set; }
+
+        private PlayerInputActions _inputActions;
+
+
+        private void Awake()
+        {
+            _inputActions = new PlayerInputActions();
+            _inputActions.Combat.SetCallbacks(this);
+        }
+
+        private void OnEnable()
+        {
+            _inputActions.Combat.Enable();
+        }
+
+        private void OnDisable()
+        {
+            _inputActions.Combat.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            if (_inputActions == null) return;
+
+            _inputActions.Combat.SetCallbacks(null);
+            _inputActions.Dispose();
+        }
+
+        public void OnDirection(InputAction.CallbackContext context)
+        {
+            CurrentDirection = context.ReadValue<Vector2>();
+        }
+
+        public void OnAttack(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnAttackPerformed?.Invoke();
+        }
+
+        public void OnBlock(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnBlockPerformed?.Invoke();
+        }
+
+        public void OnDodge(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnDodgePerformed?.Invoke();
+        }
+    }
+}
