@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+using UnityEngine;
+using DirectionalCombat.Core;
+
+namespace DirectionalCombat.Data
+{
+    [CreateAssetMenu(fileName = "NewAttackSequence", menuName = "DirectionalCombat/Attack Sequence")]
+    public class AttackSequenceSO : ScriptableObject
+    {
+        [Header("Sequence")]
+        [SerializeField]
+        private AttackDirection[] _attacks =
+        {
+            AttackDirection.Up,
+            AttackDirection.Down,
+            AttackDirection.Right,
+            AttackDirection.Left
+        };
+
+        [Header("Timings (seconds)")]
+        [SerializeField] private float _telegraphDuration = 0.6f;
+        [SerializeField] private float _delayBetweenAttacks = 0.4f;
+        [SerializeField] private float _vulnerableWindowDuration = 1.5f;
+
+        public IReadOnlyList<AttackDirection> Attacks => _attacks;
+        public float TelegraphDuration => _telegraphDuration;
+        public float DelayBetweenAttacks => _delayBetweenAttacks;
+        public float VulnerableWindowDuration => _vulnerableWindowDuration;
+    }
+}
