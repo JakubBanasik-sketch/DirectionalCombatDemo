@@ -785,11 +785,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d76a8ae10a25634e91cba754a12f853, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DirectionalCombat.Combat.PlayerVisuals
-  _moveDistance: 0.7
-  _moveSpeed: 12
+  _stanceSideOffset: 0.2
+  _stanceUpScaleY: 1.08
+  _stanceDownScaleY: 0.85
+  _stanceUpTiltX: 0
+  _smoothSpeed: 16
+  _blockWidthMultiplier: 1.25
+  _blockDownScaleY: 0.65
+  _dodgeSideOffset: 0.75
+  _dodgeJumpHeight: 0.6
+  _dodgeDownScaleY: 0.45
   _idleColor: {r: 1, g: 1, b: 1, a: 1}
   _blockColor: {r: 0, g: 0, b: 1, a: 1}
   _dodgeColor: {r: 0, g: 1, b: 0, a: 1}
+  _blockSuccessFlash: {r: 1, g: 1, b: 1, a: 1}
+  _dodgeSuccessFlash: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _damageFlash: {r: 1, g: 0, b: 0, a: 1}
+  _flashDuration: 0.1
 --- !u!114 &734835994
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1163,137 +1175,6 @@ MonoBehaviour:
   _enemyCombat: {fileID: 1687928236}
   _playerHealthSlider: {fileID: 941405262}
   _enemyHealthSlider: {fileID: 1257786556}
---- !u!1 &935914159
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 935914165}
-  - component: {fileID: 935914164}
-  - component: {fileID: 935914163}
-  - component: {fileID: 935914162}
-  - component: {fileID: 935914166}
-  m_Layer: 0
-  m_Name: AttackIndicator
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!65 &935914162
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935914159}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!23 &935914163
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935914159}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &935914164
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935914159}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &935914165
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935914159}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.75, y: 1.75, z: 3}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &935914166
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935914159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52fad9f62d3e9744299a961dd967b992, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DirectionalCombat.Combat.EnemyVisuals
-  _enemyCombat: {fileID: 1687928236}
-  _telegraphOffset: 0.4
-  _idleColor: {r: 1, g: 1, b: 1, a: 1}
-  _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
-  _vulnerableColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  _defeatedColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &941405261
 GameObject:
   m_ObjectHideFlags: 0
@@ -1649,6 +1530,7 @@ GameObject:
   - component: {fileID: 1687928238}
   - component: {fileID: 1687928237}
   - component: {fileID: 1687928236}
+  - component: {fileID: 1687928241}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -1765,6 +1647,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1687928241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687928235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fad9f62d3e9744299a961dd967b992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DirectionalCombat.Combat.EnemyVisuals
+  _enemyCombat: {fileID: 1687928236}
+  _windUpDistance: 0.65
+  _windUpPullback: 0.25
+  _windUpRatio: 0.78
+  _strikeLungeDistance: 0.9
+  _strikeDuration: 0.12
+  _crouchScaleY: 0.55
+  _idleColor: {r: 1, g: 1, b: 1, a: 1}
+  _windUpColor: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  _flashColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _strikeColor: {r: 1, g: 0, b: 0, a: 1}
+  _vulnerableColor: {r: 0, g: 1, b: 1, a: 1}
+  _defeatedColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &1798196714
 GameObject:
   m_ObjectHideFlags: 0
@@ -2102,6 +2009,5 @@ SceneRoots:
   - {fileID: 734835992}
   - {fileID: 1874873986}
   - {fileID: 1687928240}
-  - {fileID: 935914165}
   - {fileID: 935861500}
   - {fileID: 1986814112}
