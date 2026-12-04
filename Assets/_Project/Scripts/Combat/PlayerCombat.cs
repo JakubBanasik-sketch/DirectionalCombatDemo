@@ -33,6 +33,8 @@ namespace DirectionalCombat.Combat
         public event Action OnDefenseEnded;
         public event Action OnPerfectDodge;
         public event Action<float, float> OnHealthChanged;
+        public float SweetSpotMin => _sweetSpotMin;
+        public float SweetSpotMax => _sweetSpotMax;
 
         private float _currentHealth;
         private DefenseType _activeDefense = DefenseType.None;
