@@ -12,7 +12,7 @@ namespace DirectionalCombat.Combat
         [SerializeField] private AttackSequenceSO _attackSequence;
         [SerializeField] private float _maxHealth = 100f;
 
-        public event Action<AttackDirection> OnAttackTelegraphed;
+        public event Action<AttackDirection, float> OnAttackTelegraphed;
         public event Action<AttackDirection> OnAttackStrike;
         public event Action OnVulnerableStarted;
         public event Action OnVulnerableEnded;
@@ -22,7 +22,6 @@ namespace DirectionalCombat.Combat
         public bool IsVulnerable { get; private set; }
         public float VulnerableProgress { get; private set; }
         public bool IsDead => _currentHealth <= 0f;
-
         private float _currentHealth;
         private Coroutine _combatLoop;
 
@@ -68,7 +67,7 @@ namespace DirectionalCombat.Combat
                 foreach (AttackDirection direction in _attackSequence.Attacks)
                 {
                     Debug.Log($"[Enemy] Sygnalizacja ataku: {direction}");
-                    OnAttackTelegraphed?.Invoke(direction);
+                    OnAttackTelegraphed?.Invoke(direction, _attackSequence.TelegraphDuration);
                     yield return new WaitForSeconds(_attackSequence.TelegraphDuration);
 
                     Debug.Log($"[Enemy] UDERZENIE: {direction}!");
