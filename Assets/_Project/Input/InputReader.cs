@@ -24,11 +24,19 @@ namespace DirectionalCombat.Input
 
         private void OnEnable()
         {
+            if (_inputActions == null)
+            {
+                _inputActions = new PlayerInputActions();
+                _inputActions.Combat.SetCallbacks(this);
+            }
+
             _inputActions.Combat.Enable();
         }
 
         private void OnDisable()
         {
+            if (_inputActions == null) return;
+
             _inputActions.Combat.Disable();
         }
 
