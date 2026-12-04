@@ -31,14 +31,20 @@ namespace DirectionalCombat.Combat
         public event Action<AttackDirection> OnBlockStarted;
         public event Action<AttackDirection> OnDodgeStarted;
         public event Action OnDefenseEnded;
-        public event Action OnPerfectDodge;
+        public event Action OnDodgeSucceeded;
         public event Action<float, float> OnHealthChanged;
+        public event Action<AttackDirection> OnDirectionChanged;
+        public event Action OnBlockSucceeded;
+        public event Action OnDamaged;
+
+        
         public float SweetSpotMin => _sweetSpotMin;
         public float SweetSpotMax => _sweetSpotMax;
 
         private float _currentHealth;
         private DefenseType _activeDefense = DefenseType.None;
         private AttackDirection _activeDefenseDirection = AttackDirection.None;
+        private AttackDirection _lastInputDirection = AttackDirection.None;
         private Coroutine _defenseRoutine;
 
         private void Awake()
@@ -53,6 +59,7 @@ namespace DirectionalCombat.Combat
                 _inputReader.OnAttackPerformed += HandleAttack;
                 _inputReader.OnBlockPerformed += HandleBlock;
                 _inputReader.OnDodgePerformed += HandleDodge;
+                _inputReader.OnDirectionChanged += HandleDirectionInput;
             }
 
             if (_enemyCombat != null)
@@ -68,6 +75,7 @@ namespace DirectionalCombat.Combat
                 _inputReader.OnAttackPerformed -= HandleAttack;
                 _inputReader.OnBlockPerformed -= HandleBlock;
                 _inputReader.OnDodgePerformed -= HandleDodge;
+                _inputReader.OnDirectionChanged -= HandleDirectionInput;
             }
 
             if (_enemyCombat != null)
@@ -80,6 +88,7 @@ namespace DirectionalCombat.Combat
         {
             _currentHealth = Mathf.Max(0f, _currentHealth - amount);
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+            OnDamaged?.Invoke();
             Debug.Log($"[Player] Otrzymano {amount} obrażeń! HP: {_currentHealth}/{_maxHealth}");
         }
 
@@ -125,13 +134,14 @@ namespace DirectionalCombat.Combat
             if (_activeDefense == DefenseType.Block && _activeDefenseDirection == incomingDirection)
             {
                 Debug.Log($"[Player] ZABLOKOWANO cios z kierunku: {incomingDirection}!");
+                OnBlockSucceeded?.Invoke();
                 return;
             }
 
             if (_activeDefense == DefenseType.Dodge && _activeDefenseDirection == incomingDirection)
             {
                 Debug.Log($"[Player] PERFEKCYJNY UNIK ({incomingDirection})!");
-                OnPerfectDodge?.Invoke();
+                OnDodgeSucceeded?.Invoke();
                 return;
             }
 
@@ -157,9 +167,22 @@ namespace DirectionalCombat.Combat
             _enemyCombat.TakeDamage(damage);
         }
 
+
+        private void HandleDirectionInput(Vector2 input)
+        {
+            AttackDirection currentDir = ParseDirection(input);
+            if (currentDir == _lastInputDirection) return;
+
+            _lastInputDirection = currentDir;
+            OnDirectionChanged?.Invoke(currentDir);
+        }
         private AttackDirection GetCurrentInputDirection()
         {
-            Vector2 input = _inputReader.CurrentDirection;
+            return ParseDirection(_inputReader.CurrentDirection);
+        }
+
+        private AttackDirection ParseDirection(Vector2 input)
+        {
             if (input.magnitude < _directionDeadzone)
                 return AttackDirection.None;
 

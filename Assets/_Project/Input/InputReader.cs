@@ -9,6 +9,7 @@ namespace DirectionalCombat.Input
         public event Action OnAttackPerformed;
         public event Action OnBlockPerformed;
         public event Action OnDodgePerformed;
+        public event Action<Vector2> OnDirectionChanged;
 
         public Vector2 CurrentDirection { get; private set; }
 
@@ -41,7 +42,11 @@ namespace DirectionalCombat.Input
 
         public void OnDirection(InputAction.CallbackContext context)
         {
-            CurrentDirection = context.ReadValue<Vector2>();
+            Vector2 newDirection = context.ReadValue<Vector2>();
+            if (newDirection == CurrentDirection) return;
+
+            CurrentDirection = newDirection;
+            OnDirectionChanged?.Invoke(CurrentDirection);
         }
 
         public void OnAttack(InputAction.CallbackContext context)
