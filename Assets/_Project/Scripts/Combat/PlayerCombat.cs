@@ -36,11 +36,13 @@ namespace DirectionalCombat.Combat
         public event Action<AttackDirection> OnDirectionChanged;
         public event Action OnBlockSucceeded;
         public event Action OnDamaged;
+        public event Action OnDefeated;
 
-        
+
         public float SweetSpotMin => _sweetSpotMin;
         public float SweetSpotMax => _sweetSpotMax;
-
+        public bool IsDead => _currentHealth <= 0f;
+        private bool _isCombatActive = true;
         private float _currentHealth;
         private DefenseType _activeDefense = DefenseType.None;
         private AttackDirection _activeDefenseDirection = AttackDirection.None;
@@ -86,14 +88,24 @@ namespace DirectionalCombat.Combat
 
         public void TakeDamage(float amount)
         {
+            if (!_isCombatActive || IsDead) return;
+
             _currentHealth = Mathf.Max(0f, _currentHealth - amount);
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
             OnDamaged?.Invoke();
             Debug.Log($"[Player] Otrzymano {amount} obrażeń! HP: {_currentHealth}/{_maxHealth}");
+
+            if (IsDead)
+            {
+                StopCombat();
+                OnDefeated?.Invoke();
+                Debug.Log("[Player] Pokonany!");
+            }
         }
 
         private void HandleBlock()
         {
+            if (!_isCombatActive || IsDead) return;
             if (_activeDefense != DefenseType.None) return;
 
             AttackDirection dir = GetCurrentInputDirection();
@@ -104,6 +116,7 @@ namespace DirectionalCombat.Combat
 
         private void HandleDodge()
         {
+            if (!_isCombatActive || IsDead) return;
             if (_activeDefense != DefenseType.None) return;
 
             AttackDirection dir = GetCurrentInputDirection();
@@ -131,6 +144,7 @@ namespace DirectionalCombat.Combat
 
         private void HandleEnemyStrike(AttackDirection incomingDirection)
         {
+            if (!_isCombatActive || IsDead) return;
             if (_activeDefense == DefenseType.Block && _activeDefenseDirection == incomingDirection)
             {
                 Debug.Log($"[Player] ZABLOKOWANO cios z kierunku: {incomingDirection}!");
@@ -150,6 +164,7 @@ namespace DirectionalCombat.Combat
 
         private void HandleAttack()
         {
+            if (!_isCombatActive || IsDead) return;
             if (_enemyCombat == null || !_enemyCombat.IsVulnerable)
             {
                 Debug.Log("[Player] Atak pudło — wróg nie jest odsłonięty.");
@@ -170,6 +185,7 @@ namespace DirectionalCombat.Combat
 
         private void HandleDirectionInput(Vector2 input)
         {
+            if (!_isCombatActive || IsDead) return;
             AttackDirection currentDir = ParseDirection(input);
             if (currentDir == _lastInputDirection) return;
 
@@ -190,6 +206,19 @@ namespace DirectionalCombat.Combat
                 return input.x > 0 ? AttackDirection.Right : AttackDirection.Left;
 
             return input.y > 0 ? AttackDirection.Up : AttackDirection.Down;
+        }
+        public void StopCombat()
+        {
+            _isCombatActive = false;
+
+            if (_defenseRoutine != null)
+            {
+                StopCoroutine(_defenseRoutine);
+                _defenseRoutine = null;
+            }
+
+            _activeDefense = DefenseType.None;
+            _activeDefenseDirection = AttackDirection.None;
         }
     }
 }

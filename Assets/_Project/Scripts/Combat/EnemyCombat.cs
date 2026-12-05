@@ -160,5 +160,20 @@ namespace DirectionalCombat.Combat
 
             return null;
         }
+        public void StopCombat()
+        {
+            if (_combatLoop != null)
+            {
+                StopCoroutine(_combatLoop);
+                _combatLoop = null;
+            }
+
+            if (IsVulnerable)
+            {
+                IsVulnerable = false;
+                VulnerableProgress = 0f;
+                OnVulnerableEnded?.Invoke();
+            }
+        }
     }
 }
