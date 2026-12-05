@@ -72,7 +72,7 @@ namespace DirectionalCombat.Combat
             _visualRoutine = StartCoroutine(TelegraphRoutine(direction, duration));
         }
 
-        private void HandleAttackStrike(AttackDirection direction)
+        private void HandleAttackStrike(AttackDirection direction, float _)
         {
             StopVisualRoutine();
             _visualRoutine = StartCoroutine(StrikeRoutine());

@@ -974,6 +974,7 @@ MonoBehaviour:
   _blockDuration: 0.45
   _dodgeDuration: 0.25
   _directionDeadzone: 0.2
+  _blockChipDamageMultiplier: 0.15
   _baseDamage: 10
   _criticalDamage: 30
   _sweetSpotMin: 0.55

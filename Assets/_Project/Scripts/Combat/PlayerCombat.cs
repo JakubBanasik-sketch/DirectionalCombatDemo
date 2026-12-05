@@ -17,10 +17,11 @@ namespace DirectionalCombat.Combat
         [Header("Health")]
         [SerializeField] private float _maxHealth = 100f;
 
-        [Header("Defense Timings (seconds)")]
+        [Header("Defense Settings")]
         [SerializeField] private float _blockDuration = 0.45f;
         [SerializeField] private float _dodgeDuration = 0.25f;
         [SerializeField] private float _directionDeadzone = 0.2f;
+        [SerializeField, Range(0f, 1f)] private float _blockChipDamageMultiplier = 0.25f;
 
         [Header("Attack & Sweet Spot")]
         [SerializeField] private float _baseDamage = 10f;
@@ -39,10 +40,10 @@ namespace DirectionalCombat.Combat
         public event Action OnDefeated;
         public event Action<bool> OnAttackLanded; // true = Sweet Spot (critical hit)
 
-
         public float SweetSpotMin => _sweetSpotMin;
         public float SweetSpotMax => _sweetSpotMax;
         public bool IsDead => _currentHealth <= 0f;
+
         private bool _isCombatActive = true;
         private float _currentHealth;
         private DefenseType _activeDefense = DefenseType.None;
@@ -89,11 +90,19 @@ namespace DirectionalCombat.Combat
 
         public void TakeDamage(float amount)
         {
+            ApplyDamage(amount, triggerDamagedEvent: true);
+        }
+
+        private void ApplyDamage(float amount, bool triggerDamagedEvent)
+        {
             if (!_isCombatActive || IsDead) return;
 
             _currentHealth = Mathf.Max(0f, _currentHealth - amount);
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
-            OnDamaged?.Invoke();
+
+            if (triggerDamagedEvent)
+                OnDamaged?.Invoke();
+
             if (IsDead)
             {
                 StopCombat();
@@ -140,12 +149,14 @@ namespace DirectionalCombat.Combat
             OnDefenseEnded?.Invoke();
         }
 
-        private void HandleEnemyStrike(AttackDirection incomingDirection)
+        private void HandleEnemyStrike(AttackDirection incomingDirection, float damage)
         {
             if (!_isCombatActive || IsDead) return;
+
             if (_activeDefense == DefenseType.Block && _activeDefenseDirection == incomingDirection)
             {
                 OnBlockSucceeded?.Invoke();
+                ApplyDamage(damage * _blockChipDamageMultiplier, triggerDamagedEvent: false);
                 return;
             }
 
@@ -155,7 +166,7 @@ namespace DirectionalCombat.Combat
                 return;
             }
 
-            TakeDamage(15f);
+            TakeDamage(damage);
         }
 
         private void HandleAttack()
@@ -174,7 +185,6 @@ namespace DirectionalCombat.Combat
             OnAttackLanded?.Invoke(isSweetSpot);
         }
 
-
         private void HandleDirectionInput(Vector2 input)
         {
             if (!_isCombatActive || IsDead) return;
@@ -184,6 +194,7 @@ namespace DirectionalCombat.Combat
             _lastInputDirection = currentDir;
             OnDirectionChanged?.Invoke(currentDir);
         }
+
         private AttackDirection GetCurrentInputDirection()
         {
             return ParseDirection(_inputReader.CurrentDirection);
@@ -199,6 +210,7 @@ namespace DirectionalCombat.Combat
 
             return input.y > 0 ? AttackDirection.Up : AttackDirection.Down;
         }
+
         public void StopCombat()
         {
             _isCombatActive = false;

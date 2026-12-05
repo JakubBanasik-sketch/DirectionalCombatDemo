@@ -22,7 +22,7 @@ namespace DirectionalCombat.Combat
         [SerializeField] private bool _autoStartOnPlay = false;
 
         public event Action<AttackDirection, float> OnAttackTelegraphed;
-        public event Action<AttackDirection> OnAttackStrike;
+        public event Action<AttackDirection, float> OnAttackStrike;
         public event Action OnVulnerableStarted;
         public event Action OnVulnerableEnded;
         public event Action<float, float> OnHealthChanged;
@@ -59,7 +59,7 @@ namespace DirectionalCombat.Combat
             }
 
             _combatLoop = StartCoroutine(CombatLoopRoutine());
-        }   
+        }
 
         public void TakeDamage(float amount)
         {
@@ -94,7 +94,7 @@ namespace DirectionalCombat.Combat
                     OnAttackTelegraphed?.Invoke(direction, currentSequence.TelegraphDuration);
                     yield return new WaitForSeconds(currentSequence.TelegraphDuration);
 
-                    OnAttackStrike?.Invoke(direction);
+                    OnAttackStrike?.Invoke(direction, currentSequence.Damage);
                     yield return new WaitForSeconds(currentSequence.DelayBetweenAttacks);
                 }
 
@@ -171,6 +171,7 @@ namespace DirectionalCombat.Combat
 
             return null;
         }
+
         public void StopCombat()
         {
             if (_combatLoop != null)
