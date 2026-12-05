@@ -86,7 +86,7 @@ namespace DirectionalCombat.UI
             if (_panel != null)
                 _panel.SetActive(true);
 
-            // Umożliwia zatwierdzenie restartu padem bez użycia myszy
+            // Allows confirming restart with a gamepad without a mouse
             if (_restartButton != null && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(_restartButton.gameObject);
         }

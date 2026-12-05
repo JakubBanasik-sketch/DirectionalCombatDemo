@@ -48,8 +48,8 @@ namespace DirectionalCombat.Combat
         {
             if (_enemyCombat == null) return;
 
-            _enemyCombat.OnAttackTelegraphed += HandleTelegraph;
-            _enemyCombat.OnAttackStrike += HandleStrike;
+            _enemyCombat.OnAttackTelegraphed += HandleAttackTelegraphed;
+            _enemyCombat.OnAttackStrike += HandleAttackStrike;
             _enemyCombat.OnVulnerableStarted += HandleVulnerableStarted;
             _enemyCombat.OnVulnerableEnded += HandleVulnerableEnded;
             _enemyCombat.OnDefeated += HandleDefeated;
@@ -59,20 +59,20 @@ namespace DirectionalCombat.Combat
         {
             if (_enemyCombat == null) return;
 
-            _enemyCombat.OnAttackTelegraphed -= HandleTelegraph;
-            _enemyCombat.OnAttackStrike -= HandleStrike;
+            _enemyCombat.OnAttackTelegraphed -= HandleAttackTelegraphed;
+            _enemyCombat.OnAttackStrike -= HandleAttackStrike;
             _enemyCombat.OnVulnerableStarted -= HandleVulnerableStarted;
             _enemyCombat.OnVulnerableEnded -= HandleVulnerableEnded;
             _enemyCombat.OnDefeated -= HandleDefeated;
         }
 
-        private void HandleTelegraph(AttackDirection direction, float duration)
+        private void HandleAttackTelegraphed(AttackDirection direction, float duration)
         {
             StopVisualRoutine();
             _visualRoutine = StartCoroutine(TelegraphRoutine(direction, duration));
         }
 
-        private void HandleStrike(AttackDirection direction)
+        private void HandleAttackStrike(AttackDirection direction)
         {
             StopVisualRoutine();
             _visualRoutine = StartCoroutine(StrikeRoutine());
@@ -101,7 +101,7 @@ namespace DirectionalCombat.Combat
 
         private IEnumerator TelegraphRoutine(AttackDirection direction, float totalDuration)
         {
-            // Stałe okno reakcji (Flash), zabezpieczone na wypadek bardzo krótkich ataków
+            // Fixed reaction window, clamped for very short attacks
             float flashTime = Mathf.Min(_flashDuration, totalDuration * 0.45f);
             float windUpTime = totalDuration - flashTime;
             float snapTime = windUpTime * _poseSnapRatio;
@@ -123,7 +123,7 @@ namespace DirectionalCombat.Combat
                     + Vector3.forward * _windUpPullback;
             }
 
-            // Faza 1a: Szybkie wejście w pozę kierunkową
+            // Phase 1a: Snap to pose
             float elapsed = 0f;
             while (elapsed < snapTime)
             {
@@ -135,7 +135,7 @@ namespace DirectionalCombat.Combat
                 yield return null;
             }
 
-            // Faza 1b: Zatrzymanie w napięciu (narastający kolor + drżenie)
+            // Phase 1b: Hold with tension
             elapsed = 0f;
             while (elapsed < holdTime)
             {
@@ -149,7 +149,7 @@ namespace DirectionalCombat.Combat
                 yield return null;
             }
 
-            // Faza 2: FLASH
+            // Phase 2: Flash
             transform.position = apexPosition;
             _renderer.material.color = _flashColor;
             Vector3 punchedScale = targetScale * _flashScalePunch;
@@ -166,7 +166,7 @@ namespace DirectionalCombat.Combat
 
         private IEnumerator StrikeRoutine()
         {
-            // Faza 3: Błyskawiczny wypad w stronę gracza (oś -Z) w klatce obrażeń
+            // Phase 3: Lunge on hit frame
             _renderer.material.color = _strikeColor;
             transform.localScale = _initialScale;
             transform.position = _initialPosition + Vector3.back * _strikeLungeDistance;

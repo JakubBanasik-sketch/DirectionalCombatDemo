@@ -37,7 +37,7 @@ namespace DirectionalCombat.Combat
         public event Action OnBlockSucceeded;
         public event Action OnDamaged;
         public event Action OnDefeated;
-        public event Action<bool> OnAttackLanded; // true = Sweet Spot (krytyk)
+        public event Action<bool> OnAttackLanded; // true = Sweet Spot (critical hit)
 
 
         public float SweetSpotMin => _sweetSpotMin;
@@ -94,13 +94,10 @@ namespace DirectionalCombat.Combat
             _currentHealth = Mathf.Max(0f, _currentHealth - amount);
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
             OnDamaged?.Invoke();
-            Debug.Log($"[Player] Otrzymano {amount} obrażeń! HP: {_currentHealth}/{_maxHealth}");
-
             if (IsDead)
             {
                 StopCombat();
                 OnDefeated?.Invoke();
-                Debug.Log("[Player] Pokonany!");
             }
         }
 
@@ -148,14 +145,12 @@ namespace DirectionalCombat.Combat
             if (!_isCombatActive || IsDead) return;
             if (_activeDefense == DefenseType.Block && _activeDefenseDirection == incomingDirection)
             {
-                Debug.Log($"[Player] ZABLOKOWANO cios z kierunku: {incomingDirection}!");
                 OnBlockSucceeded?.Invoke();
                 return;
             }
 
             if (_activeDefense == DefenseType.Dodge && _activeDefenseDirection == incomingDirection)
             {
-                Debug.Log($"[Player] PERFEKCYJNY UNIK ({incomingDirection})!");
                 OnDodgeSucceeded?.Invoke();
                 return;
             }
@@ -168,17 +163,12 @@ namespace DirectionalCombat.Combat
             if (!_isCombatActive || IsDead) return;
             if (_enemyCombat == null || !_enemyCombat.IsVulnerable)
             {
-                Debug.Log("[Player] Atak pudło — wróg nie jest odsłonięty.");
                 return;
             }
 
             float progress = _enemyCombat.VulnerableProgress;
             bool isSweetSpot = progress >= _sweetSpotMin && progress <= _sweetSpotMax;
             float damage = isSweetSpot ? _criticalDamage : _baseDamage;
-
-            Debug.Log(isSweetSpot
-                ? $"[Player] KRYTYK (Sweet Spot: {progress:F2})! Zadano {damage} obrażeń."
-                : $"[Player] Zwykły cios ({progress:F2}). Zadano {damage} obrażeń.");
 
             _enemyCombat.TakeDamage(damage);
             OnAttackLanded?.Invoke(isSweetSpot);

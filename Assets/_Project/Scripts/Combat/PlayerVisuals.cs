@@ -11,7 +11,7 @@ namespace DirectionalCombat.Combat
         [SerializeField] private float _stanceSideOffset = 0.2f;
         [SerializeField] private float _stanceUpScaleY = 1.08f;
         [SerializeField] private float _stanceDownScaleY = 0.85f;
-        [SerializeField] private float _stanceUpTiltX = 0f; // Przetestuj w Play np. -6f vs 0f
+        [SerializeField] private float _stanceUpTiltX = 0f;
         [SerializeField] private float _smoothSpeed = 16f;
 
         [Header("Block (K - Grounded & Wide)")]
@@ -66,7 +66,7 @@ namespace DirectionalCombat.Combat
             _playerCombat.OnDodgeStarted += HandleDodgeStarted;
             _playerCombat.OnDefenseEnded += HandleDefenseEnded;
             _playerCombat.OnBlockSucceeded += HandleBlockSucceeded;
-            _playerCombat.OnDodgeSucceeded += HandlePerfectDodge;
+            _playerCombat.OnDodgeSucceeded += HandleDodgeSucceeded;
             _playerCombat.OnDamaged += HandleDamaged;
         }
 
@@ -77,7 +77,7 @@ namespace DirectionalCombat.Combat
             _playerCombat.OnDodgeStarted -= HandleDodgeStarted;
             _playerCombat.OnDefenseEnded -= HandleDefenseEnded;
             _playerCombat.OnBlockSucceeded -= HandleBlockSucceeded;
-            _playerCombat.OnDodgeSucceeded -= HandlePerfectDodge;
+            _playerCombat.OnDodgeSucceeded -= HandleDodgeSucceeded;
             _playerCombat.OnDamaged -= HandleDamaged;
         }
 
@@ -122,7 +122,6 @@ namespace DirectionalCombat.Combat
                     break;
             }
 
-            // Utrzymanie podstawy kapsuły na podłodze (bazowa wysokość kapsuły = 2)
             _targetPosition.y = _initialPosition.y + (_targetScale.y - _initialScale.y);
         }
 
@@ -162,7 +161,7 @@ namespace DirectionalCombat.Combat
         }
 
         private void HandleBlockSucceeded() => TriggerFlash(_blockSuccessFlash);
-        private void HandlePerfectDodge() => TriggerFlash(_dodgeSuccessFlash);
+        private void HandleDodgeSucceeded() => TriggerFlash(_dodgeSuccessFlash);
         private void HandleDamaged() => TriggerFlash(_damageFlash);
 
         private void ApplyStancePose(AttackDirection direction)

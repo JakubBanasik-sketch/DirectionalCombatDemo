@@ -17,28 +17,28 @@ namespace DirectionalCombat.UI
         private void OnEnable()
         {
             if (_playerCombat != null)
-                _playerCombat.OnHealthChanged += UpdatePlayerHealth;
+                _playerCombat.OnHealthChanged += HandlePlayerHealthChanged;
 
             if (_enemyCombat != null)
-                _enemyCombat.OnHealthChanged += UpdateEnemyHealth;
+                _enemyCombat.OnHealthChanged += HandleEnemyHealthChanged;
         }
 
         private void OnDisable()
         {
             if (_playerCombat != null)
-                _playerCombat.OnHealthChanged -= UpdatePlayerHealth;
+                _playerCombat.OnHealthChanged -= HandlePlayerHealthChanged;
 
             if (_enemyCombat != null)
-                _enemyCombat.OnHealthChanged -= UpdateEnemyHealth;
+                _enemyCombat.OnHealthChanged -= HandleEnemyHealthChanged;
         }
 
-        private void UpdatePlayerHealth(float current, float max)
+        private void HandlePlayerHealthChanged(float current, float max)
         {
             if (_playerHealthSlider != null && max > 0f)
                 _playerHealthSlider.value = current / max;
         }
 
-        private void UpdateEnemyHealth(float current, float max)
+        private void HandleEnemyHealthChanged(float current, float max)
         {
             if (_enemyHealthSlider != null && max > 0f)
                 _enemyHealthSlider.value = current / max;

@@ -15,9 +15,9 @@ namespace DirectionalCombat.Audio
         [SerializeField] private AudioClip _telegraphClip;
         [SerializeField] private AudioClip _blockSuccessClip;
         [SerializeField] private AudioClip _dodgeSuccessClip;
-        [SerializeField] private AudioClip _playerDamagedClip;
-        [SerializeField] private AudioClip _enemyHitNormalClip;
-        [SerializeField] private AudioClip _enemyHitCriticalClip;
+        [SerializeField] private AudioClip _playerHurtClip;
+        [SerializeField] private AudioClip _enemyHurtNormalClip;
+        [SerializeField] private AudioClip _enemyHurtCriticalClip;
 
         [Header("Match End Clips")]
         [SerializeField] private AudioClip _victoryClip;
@@ -74,8 +74,8 @@ namespace DirectionalCombat.Audio
         private void HandleAttackTelegraphed(AttackDirection _, float __) => PlayClip(_telegraphClip);
         private void HandleBlockSucceeded() => PlayClip(_blockSuccessClip);
         private void HandleDodgeSucceeded() => PlayClip(_dodgeSuccessClip);
-        private void HandlePlayerDamaged() => PlayClip(_playerDamagedClip);
-        private void HandleAttackLanded(bool isCritical) => PlayClip(isCritical ? _enemyHitCriticalClip : _enemyHitNormalClip);
+        private void HandlePlayerDamaged() => PlayClip(_playerHurtClip);
+        private void HandleAttackLanded(bool isCritical) => PlayClip(isCritical ? _enemyHurtCriticalClip : _enemyHurtNormalClip);
         private void HandleVictory() => PlayClip(_victoryClip, randomizePitch: false);
         private void HandleDefeat() => PlayClip(_defeatClip, randomizePitch: false);
 

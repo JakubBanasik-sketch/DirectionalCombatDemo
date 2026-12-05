@@ -26,7 +26,7 @@ namespace DirectionalCombat.UI
         private bool _hasDodged;
         private bool _isListening;
 
-        // Resetuje flagę w Edytorze Unity, jeśli masz wyłączony Domain Reload
+        // Resets static state in Unity Editor when Domain Reload is disabled
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() => _tutorialCompleted = false;
 

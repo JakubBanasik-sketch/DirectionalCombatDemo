@@ -54,7 +54,7 @@ namespace DirectionalCombat.Combat
 
             if (!HasValidSequences())
             {
-                Debug.LogError("Brak przypisanych sekwencji AttackSequenceSO na wrogu!", this);
+                Debug.LogError("No valid AttackSequenceSO assigned on enemy!", this);
                 return;
             }
 
@@ -68,14 +68,13 @@ namespace DirectionalCombat.Combat
             _currentHealth = Mathf.Max(0f, _currentHealth - amount);
             OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
 
-            // Jedna szansa na atak w oknie precyzji — po ciosie okno natychmiast się zamyka
+            // Single attack opportunity per window — closes immediately after a hit
             IsVulnerable = false;
 
             if (IsDead)
             {
                 if (_combatLoop != null) StopCoroutine(_combatLoop);
                 OnDefeated?.Invoke();
-                Debug.Log("[Enemy] Pokonany!");
             }
         }
 
@@ -89,22 +88,20 @@ namespace DirectionalCombat.Combat
             {
                 AttackSequenceSO currentSequence = SelectNextSequence();
 
-                // 1. Sekwencja ataków z wylosowanego ScriptableObject
+                // 1. Attack sequence
                 foreach (AttackDirection direction in currentSequence.Attacks)
                 {
-                    Debug.Log($"[Enemy] Sygnalizacja ataku: {direction}");
                     OnAttackTelegraphed?.Invoke(direction, currentSequence.TelegraphDuration);
                     yield return new WaitForSeconds(currentSequence.TelegraphDuration);
 
-                    Debug.Log($"[Enemy] UDERZENIE: {direction}!");
                     OnAttackStrike?.Invoke(direction);
                     yield return new WaitForSeconds(currentSequence.DelayBetweenAttacks);
                 }
 
-                // 2. Okno podatności (Sweet Spot dla gracza)
+                // 2. Vulnerable window
                 yield return StartCoroutine(VulnerableWindowRoutine(currentSequence.VulnerableWindowDuration));
 
-                // 3. Opcjonalne okienko oddechu przed kolejną sekwencją
+                // 3. Post-vulnerable delay
                 if (!IsDead && currentSequence.PostVulnerableDelay > 0f)
                 {
                     yield return new WaitForSeconds(currentSequence.PostVulnerableDelay);
@@ -117,7 +114,6 @@ namespace DirectionalCombat.Combat
             IsVulnerable = true;
             VulnerableProgress = 0f;
             OnVulnerableStarted?.Invoke();
-            Debug.Log("[Enemy] ODSŁONIĘTY! Okno na atak otwarte.");
 
             float elapsed = 0f;
 
@@ -131,7 +127,6 @@ namespace DirectionalCombat.Combat
             IsVulnerable = false;
             VulnerableProgress = 0f;
             OnVulnerableEnded?.Invoke();
-            Debug.Log("[Enemy] Okno na atak zamknięte.");
         }
 
         private bool HasValidSequences()
@@ -167,7 +162,7 @@ namespace DirectionalCombat.Combat
                     return entry.Sequence;
             }
 
-            // Zabezpieczenie na wypadek błędu zaokrąglenia float
+            // Fallback for floating-point rounding errors
             for (int i = _attackSequences.Length - 1; i >= 0; i--)
             {
                 if (_attackSequences[i].Sequence != null && _attackSequences[i].Weight > 0f)
