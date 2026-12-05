@@ -13,15 +13,17 @@ namespace DirectionalCombat.Combat
         [Header("Telegraph & Strike Motion")]
         [SerializeField] private float _windUpDistance = 0.65f;
         [SerializeField] private float _windUpPullback = 0.25f;
-        [SerializeField, Range(0.5f, 0.9f)] private float _windUpRatio = 0.78f;
+        [SerializeField, Range(0.2f, 0.6f)] private float _poseSnapRatio = 0.35f;
+        [SerializeField] private float _flashDuration = 0.22f;
+        [SerializeField] private float _chargeShakeIntensity = 0.04f;
+        [SerializeField] private float _flashScalePunch = 1.18f;
         [SerializeField] private float _strikeLungeDistance = 0.9f;
         [SerializeField] private float _strikeDuration = 0.12f;
         [SerializeField, Range(0.3f, 0.8f)] private float _crouchScaleY = 0.55f;
-        private Vector3 _initialScale;
 
         [Header("Colors")]
         [SerializeField] private Color _idleColor = Color.white;
-        [SerializeField] private Color _windUpColor = new Color(0.9f, 0.25f, 0.2f);
+        [SerializeField] private Color _windUpColor = new Color(0.95f, 0.25f, 0.15f);
         [SerializeField] private Color _flashColor = Color.yellow;
         [SerializeField] private Color _strikeColor = Color.red;
         [SerializeField] private Color _vulnerableColor = Color.cyan;
@@ -29,15 +31,17 @@ namespace DirectionalCombat.Combat
 
         private Renderer _renderer;
         private Vector3 _initialPosition;
+        private Vector3 _initialScale;
         private Coroutine _visualRoutine;
 
         private void Awake()
         {
             if (_enemyCombat == null)
                 _enemyCombat = GetComponent<EnemyCombat>();
-            _initialScale = transform.localScale;
+
             _renderer = GetComponent<Renderer>();
             _initialPosition = transform.position;
+            _initialScale = transform.localScale;
         }
 
         private void OnEnable()
@@ -84,7 +88,7 @@ namespace DirectionalCombat.Combat
         private void HandleVulnerableEnded()
         {
             StopVisualRoutine();
-            ResetTransform();   
+            ResetTransform();
             _renderer.material.color = _idleColor;
         }
 
@@ -97,8 +101,11 @@ namespace DirectionalCombat.Combat
 
         private IEnumerator TelegraphRoutine(AttackDirection direction, float totalDuration)
         {
-            float windUpTime = totalDuration * _windUpRatio;
-            float flashTime = totalDuration - windUpTime;
+            // Stałe okno reakcji (Flash), zabezpieczone na wypadek bardzo krótkich ataków
+            float flashTime = Mathf.Min(_flashDuration, totalDuration * 0.45f);
+            float windUpTime = totalDuration - flashTime;
+            float snapTime = windUpTime * _poseSnapRatio;
+            float holdTime = windUpTime - snapTime;
 
             Vector3 targetScale = _initialScale;
             Vector3 apexPosition;
@@ -116,22 +123,45 @@ namespace DirectionalCombat.Combat
                     + Vector3.forward * _windUpPullback;
             }
 
-            _renderer.material.color = _windUpColor;
-
+            // Faza 1a: Szybkie wejście w pozę kierunkową
             float elapsed = 0f;
-            while (elapsed < windUpTime)
+            while (elapsed < snapTime)
             {
                 elapsed += Time.deltaTime;
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / windUpTime));
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / snapTime));
                 transform.position = Vector3.Lerp(_initialPosition, apexPosition, t);
                 transform.localScale = Vector3.Lerp(_initialScale, targetScale, t);
+                _renderer.material.color = Color.Lerp(_idleColor, _windUpColor, t * 0.4f);
                 yield return null;
             }
 
+            // Faza 1b: Zatrzymanie w napięciu (narastający kolor + drżenie)
+            elapsed = 0f;
+            while (elapsed < holdTime)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / holdTime);
+
+                Vector3 shake = Random.insideUnitSphere * (_chargeShakeIntensity * t);
+                transform.position = apexPosition + shake;
+                transform.localScale = targetScale;
+                _renderer.material.color = Color.Lerp(_idleColor, _windUpColor, 0.4f + t * 0.6f);
+                yield return null;
+            }
+
+            // Faza 2: FLASH
             transform.position = apexPosition;
-            transform.localScale = targetScale;
             _renderer.material.color = _flashColor;
-            yield return new WaitForSeconds(flashTime);
+            Vector3 punchedScale = targetScale * _flashScalePunch;
+
+            elapsed = 0f;
+            while (elapsed < flashTime)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / flashTime);
+                transform.localScale = Vector3.Lerp(punchedScale, targetScale, t);
+                yield return null;
+            }
         }
 
         private IEnumerator StrikeRoutine()
@@ -155,6 +185,7 @@ namespace DirectionalCombat.Combat
                 _visualRoutine = null;
             }
         }
+
         private void ResetTransform()
         {
             transform.position = _initialPosition;
