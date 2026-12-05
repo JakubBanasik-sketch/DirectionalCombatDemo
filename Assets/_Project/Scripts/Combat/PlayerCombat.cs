@@ -37,6 +37,7 @@ namespace DirectionalCombat.Combat
         public event Action OnBlockSucceeded;
         public event Action OnDamaged;
         public event Action OnDefeated;
+        public event Action<bool> OnAttackLanded; // true = Sweet Spot (krytyk)
 
 
         public float SweetSpotMin => _sweetSpotMin;
@@ -180,6 +181,7 @@ namespace DirectionalCombat.Combat
                 : $"[Player] Zwykły cios ({progress:F2}). Zadano {damage} obrażeń.");
 
             _enemyCombat.TakeDamage(damage);
+            OnAttackLanded?.Invoke(isSweetSpot);
         }
 
 
