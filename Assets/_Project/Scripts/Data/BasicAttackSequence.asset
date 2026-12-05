@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db820820f2c62594faf4c9fb7c388963, type: 3}
   m_Name: BasicAttackSequence
   m_EditorClassIdentifier: Assembly-CSharp::DirectionalCombat.Data.AttackSequenceSO
-  _attacks: 01000000020000000400000003000000
+  _attacks: 0100000004000000
   _telegraphDuration: 0.6
-  _delayBetweenAttacks: 0.4
+  _delayBetweenAttacks: 0.6
   _vulnerableWindowDuration: 1.5
+  _postVulnerableDelay: 1

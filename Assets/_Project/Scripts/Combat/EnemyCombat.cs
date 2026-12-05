@@ -6,10 +6,17 @@ using DirectionalCombat.Data;
 
 namespace DirectionalCombat.Combat
 {
+    [Serializable]
+    public struct WeightedAttackSequence
+    {
+        public AttackSequenceSO Sequence;
+        [Min(0.01f)] public float Weight;
+    }
+
     public class EnemyCombat : MonoBehaviour, IDamageable
     {
         [Header("Data")]
-        [SerializeField] private AttackSequenceSO _attackSequence;
+        [SerializeField] private WeightedAttackSequence[] _attackSequences;
         [SerializeField] private float _maxHealth = 100f;
 
         public event Action<AttackDirection, float> OnAttackTelegraphed;
@@ -22,6 +29,7 @@ namespace DirectionalCombat.Combat
         public bool IsVulnerable { get; private set; }
         public float VulnerableProgress { get; private set; }
         public bool IsDead => _currentHealth <= 0f;
+
         private float _currentHealth;
         private Coroutine _combatLoop;
 
@@ -32,9 +40,9 @@ namespace DirectionalCombat.Combat
 
         private void Start()
         {
-            if (_attackSequence == null)
+            if (!HasValidSequences())
             {
-                Debug.LogError("Brak przypisanego AttackSequenceSO na wrogu!", this);
+                Debug.LogError("Brak przypisanych sekwencji AttackSequenceSO na wrogu!", this);
                 return;
             }
 
@@ -63,24 +71,32 @@ namespace DirectionalCombat.Combat
         {
             while (!IsDead)
             {
-                // 1. Sekwencja 3 ataków z ScriptableObject
-                foreach (AttackDirection direction in _attackSequence.Attacks)
+                AttackSequenceSO currentSequence = SelectNextSequence();
+
+                // 1. Sekwencja ataków z wylosowanego ScriptableObject
+                foreach (AttackDirection direction in currentSequence.Attacks)
                 {
                     Debug.Log($"[Enemy] Sygnalizacja ataku: {direction}");
-                    OnAttackTelegraphed?.Invoke(direction, _attackSequence.TelegraphDuration);
-                    yield return new WaitForSeconds(_attackSequence.TelegraphDuration);
+                    OnAttackTelegraphed?.Invoke(direction, currentSequence.TelegraphDuration);
+                    yield return new WaitForSeconds(currentSequence.TelegraphDuration);
 
                     Debug.Log($"[Enemy] UDERZENIE: {direction}!");
                     OnAttackStrike?.Invoke(direction);
-                    yield return new WaitForSeconds(_attackSequence.DelayBetweenAttacks);
+                    yield return new WaitForSeconds(currentSequence.DelayBetweenAttacks);
                 }
 
                 // 2. Okno podatności (Sweet Spot dla gracza)
-                yield return StartCoroutine(VulnerableWindowRoutine());
+                yield return StartCoroutine(VulnerableWindowRoutine(currentSequence.VulnerableWindowDuration));
+
+                // 3. Opcjonalne okienko oddechu przed kolejną sekwencją
+                if (!IsDead && currentSequence.PostVulnerableDelay > 0f)
+                {
+                    yield return new WaitForSeconds(currentSequence.PostVulnerableDelay);
+                }
             }
         }
 
-        private IEnumerator VulnerableWindowRoutine()
+        private IEnumerator VulnerableWindowRoutine(float duration)
         {
             IsVulnerable = true;
             VulnerableProgress = 0f;
@@ -88,7 +104,6 @@ namespace DirectionalCombat.Combat
             Debug.Log("[Enemy] ODSŁONIĘTY! Okno na atak otwarte.");
 
             float elapsed = 0f;
-            float duration = _attackSequence.VulnerableWindowDuration;
 
             while (elapsed < duration && IsVulnerable)
             {
@@ -101,6 +116,49 @@ namespace DirectionalCombat.Combat
             VulnerableProgress = 0f;
             OnVulnerableEnded?.Invoke();
             Debug.Log("[Enemy] Okno na atak zamknięte.");
+        }
+
+        private bool HasValidSequences()
+        {
+            if (_attackSequences == null || _attackSequences.Length == 0) return false;
+
+            foreach (WeightedAttackSequence entry in _attackSequences)
+            {
+                if (entry.Sequence != null && entry.Weight > 0f) return true;
+            }
+
+            return false;
+        }
+
+        private AttackSequenceSO SelectNextSequence()
+        {
+            float totalWeight = 0f;
+            foreach (WeightedAttackSequence entry in _attackSequences)
+            {
+                if (entry.Sequence != null && entry.Weight > 0f)
+                    totalWeight += entry.Weight;
+            }
+
+            float roll = UnityEngine.Random.Range(0f, totalWeight);
+            float cumulative = 0f;
+
+            foreach (WeightedAttackSequence entry in _attackSequences)
+            {
+                if (entry.Sequence == null || entry.Weight <= 0f) continue;
+
+                cumulative += entry.Weight;
+                if (roll <= cumulative)
+                    return entry.Sequence;
+            }
+
+            // Zabezpieczenie na wypadek błędu zaokrąglenia float
+            for (int i = _attackSequences.Length - 1; i >= 0; i--)
+            {
+                if (_attackSequences[i].Sequence != null && _attackSequences[i].Weight > 0f)
+                    return _attackSequences[i].Sequence;
+            }
+
+            return null;
         }
     }
 }

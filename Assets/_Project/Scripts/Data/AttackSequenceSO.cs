@@ -18,13 +18,15 @@ namespace DirectionalCombat.Data
         };
 
         [Header("Timings (seconds)")]
-        [SerializeField] private float _telegraphDuration = 0.6f;
-        [SerializeField] private float _delayBetweenAttacks = 0.4f;
-        [SerializeField] private float _vulnerableWindowDuration = 1.5f;
+        [SerializeField, Min(0.1f)] private float _telegraphDuration = 0.6f;
+        [SerializeField, Min(0f)] private float _delayBetweenAttacks = 0.4f;
+        [SerializeField, Min(0.1f)] private float _vulnerableWindowDuration = 1.5f;
+        [SerializeField, Min(0f)] private float _postVulnerableDelay = 0.5f;
 
         public IReadOnlyList<AttackDirection> Attacks => _attacks;
         public float TelegraphDuration => _telegraphDuration;
         public float DelayBetweenAttacks => _delayBetweenAttacks;
         public float VulnerableWindowDuration => _vulnerableWindowDuration;
+        public float PostVulnerableDelay => _postVulnerableDelay;
     }
 }

@@ -1550,7 +1550,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 751d9b6df4db6ed4f85afcca6fb1b066, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DirectionalCombat.Combat.EnemyCombat
-  _attackSequence: {fileID: 11400000, guid: be23950108e134248a999930fb439c14, type: 2}
+  _attackSequences:
+  - Sequence: {fileID: 11400000, guid: be23950108e134248a999930fb439c14, type: 2}
+    Weight: 3
+  - Sequence: {fileID: 11400000, guid: d98a43a0d629c514da9e56b853d86374, type: 2}
+    Weight: 1
+  - Sequence: {fileID: 11400000, guid: 053b5860df67b8b46b51f8852386c61e, type: 2}
+    Weight: 2
   _maxHealth: 100
 --- !u!136 &1687928237
 CapsuleCollider:
@@ -1662,7 +1668,10 @@ MonoBehaviour:
   _enemyCombat: {fileID: 1687928236}
   _windUpDistance: 0.65
   _windUpPullback: 0.25
-  _windUpRatio: 0.78
+  _poseSnapRatio: 0.35
+  _flashDuration: 0.22
+  _chargeShakeIntensity: 0.04
+  _flashScalePunch: 1.18
   _strikeLungeDistance: 0.9
   _strikeDuration: 0.12
   _crouchScaleY: 0.55
