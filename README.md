@@ -2,6 +2,12 @@
 
 A single-player directional combat prototype built in **Unity** and **C#**, inspired by *Punch-Out!!*. Designed with a focus on clean architecture, SOLID principles, event-driven decoupling, and responsive game feel.
 
+
+
+https://github.com/user-attachments/assets/26953c5f-b9ba-48da-9049-6d5992d72115
+
+*Recommended: watch with sound on for combat SFX.*
+
 ---
 
 ## Gameplay Overview
