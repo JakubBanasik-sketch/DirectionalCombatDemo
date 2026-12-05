@@ -18,6 +18,8 @@ namespace DirectionalCombat.Combat
         [Header("Data")]
         [SerializeField] private WeightedAttackSequence[] _attackSequences;
         [SerializeField] private float _maxHealth = 100f;
+        [SerializeField, Min(0f)] private float _initialStartDelay = 1.5f;
+        [SerializeField] private bool _autoStartOnPlay = false;
 
         public event Action<AttackDirection, float> OnAttackTelegraphed;
         public event Action<AttackDirection> OnAttackStrike;
@@ -40,6 +42,16 @@ namespace DirectionalCombat.Combat
 
         private void Start()
         {
+            if (_autoStartOnPlay)
+            {
+                StartCombat();
+            }
+        }
+
+        public void StartCombat()
+        {
+            if (_combatLoop != null || IsDead) return;
+
             if (!HasValidSequences())
             {
                 Debug.LogError("Brak przypisanych sekwencji AttackSequenceSO na wrogu!", this);
@@ -47,7 +59,7 @@ namespace DirectionalCombat.Combat
             }
 
             _combatLoop = StartCoroutine(CombatLoopRoutine());
-        }
+        }   
 
         public void TakeDamage(float amount)
         {
@@ -69,6 +81,10 @@ namespace DirectionalCombat.Combat
 
         private IEnumerator CombatLoopRoutine()
         {
+            if (_initialStartDelay > 0f)
+            {
+                yield return new WaitForSeconds(_initialStartDelay);
+            }
             while (!IsDead)
             {
                 AttackSequenceSO currentSequence = SelectNextSequence();
